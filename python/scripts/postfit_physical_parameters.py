@@ -160,7 +160,12 @@ DEUTERIUM_K8_CORRELATION = np.array([
     [0.611, 0.367, -0.685, 1.000],
 ])
 
-# Translation of the native 2016 kmax=8 result above to kmax=6. The
+# Translation of the native 2016 kmax=8 result above to kmax=6, copied from
+# Sec. IV.3, Eq. (62) of Meyer et al. (MINERvA), arXiv:2512.14097: the kmax=8
+# curve is re-expanded about t0=-0.5 GeV^2 (a_k = derivatives in z at z=0)
+# and truncated. The truncation does not preserve the Q^2=0 slope: that paper
+# quotes r_A^2 = 0.334(254) fm^2 for it against the published 0.46(22) fm^2,
+# so radius comparisons use the native "deuterium" key instead. The
 # publication quotes positive F_A; negate every coefficient to match this
 # codebase's negative-F_A/GENIE convention.
 DEUTERIUM_K6_FREE = -np.array([-2.08493637, 1.89831616])
@@ -2272,10 +2277,9 @@ NUWRO_INPUT_MA = 1.03
 # post-fit F_A of one dipole fit, the prior-free z-expansion fit and the
 # LQCD-prior z-expansion fit.
 NUWRO_INPUT_FITS = (
-    ("ma", r"Post-fit, dipole, Gaussian $M_A$ prior", "#D55E00", "-"),
-    ("minerva_k6_uniform_nuisance",
-     r"Post-fit, $z$ exp., uniform prior, fitted nuisances", "#0072B2", "-"),
-    ("lqcd_k6", r"Post-fit, $z$ exp., LQCD prior", "#009E73", "-"),
+    ("ma", r"$M_A$ fit", "#D55E00", "-"),
+    ("minerva_k6_uniform_nuisance", r"$z$-exp. fit, uniform prior", "#0072B2", "-"),
+    ("lqcd_k6", r"$z$-exp. fit, LQCD prior", "#009E73", "-"),
 )
 
 
@@ -2346,7 +2350,7 @@ def plot_fa_vs_nuwro_input(results, fits=NUWRO_INPUT_FITS, context_prior=None,
         for axis, scale in ((ax, 1), (ratio, truth)):
             axis.plot(q2, truth / scale, color="black", lw=1.8, zorder=20)
         handles.insert(0, Line2D([], [], color="black", lw=1.8))
-        labels.insert(0, rf"NuWro input (dipole, $M_A={input_ma:g}$ GeV)")
+        labels.insert(0, rf"NuWro input, $M_A={input_ma:g}$ GeV")
 
         pull_axis.axhspan(-2, 2, color="0.5", alpha=.08, linewidth=0, zorder=0)
         pull_axis.axhspan(-1, 1, color="0.5", alpha=.14, linewidth=0, zorder=0)
@@ -2373,12 +2377,11 @@ def plot_fa_vs_nuwro_input(results, fits=NUWRO_INPUT_FITS, context_prior=None,
         for axis in (ax, ratio, pull_axis):
             axis.tick_params(direction="in", top=True, right=True, which="both")
             axis.yaxis.set_minor_locator(AutoMinorLocator())
-        # The entries do not fit inside the F_A panel without covering the
-        # curves, so the legend sits above it.
+        # The curves fall from the upper left to the lower right, so the
+        # lower left of the F_A panel is empty.
         ax.legend(handles, labels, handler_map={tuple: HandlerTuple(ndivide=1)},
                   frameon=False, fontsize=fonts["legend"], loc="lower left",
-                  bbox_to_anchor=(0, 1.02, 1, 0), mode="expand",
-                  borderaxespad=0, handlelength=2.4)
+                  borderaxespad=0.6, handlelength=1.8)
         fig.align_ylabels()
     return fig, table
 
